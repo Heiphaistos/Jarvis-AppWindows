@@ -59,3 +59,14 @@ client/src-tauri/resources/
 # Cles de signature des mises a jour
 *.key
 *.key.pub
+
+# Secrets complementaires (audit 2026-11-03)
+.env.*
+!.env.example
+*.pem
+node_modules/
+null
+undefined
+NUL
+*.orig
+*.rej
