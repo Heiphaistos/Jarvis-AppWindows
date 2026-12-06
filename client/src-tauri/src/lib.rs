@@ -1,3 +1,4 @@
+mod pq_update;
 mod commands;
 use commands::audio::AudioStateInner;
 use commands::sidecar::{start_server, stop_server, SidecarState};
@@ -63,6 +64,7 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            crate::pq_update::update_verify_pq,
             start_server,
             stop_server,
             commands::audio::start_mic,

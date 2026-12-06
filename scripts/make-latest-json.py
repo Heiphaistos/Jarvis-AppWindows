@@ -6,6 +6,8 @@ dans client/src-tauri/target/release/bundle/nsis/, écrit latest.json à côté.
 À téléverser sur la release GitHub avec l'installeur et le .sig.
 """
 import json
+import os
+import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -42,4 +44,8 @@ if __name__ == "__main__":
         json.dumps(build(version, exe.name, sig.read_text(encoding="utf-8").strip(), notes), indent=2, ensure_ascii=False),
         encoding="utf-8",
     )
+    # Signature post-quantique ML-DSA-65 (l'appli refuse une mise a jour sans elle) ; cle : UPDATE_SIGNING_KEY_PQ ou D:/MDP.
+    cle = os.environ.get("UPDATE_SIGNING_KEY_PQ") or Path("D:/MDP/jarvis-pq-update.sk.b64").read_text(encoding="utf-8")
+    subprocess.run(["node", "D:/Projet/outils/pq-update/sign-update-pq.mjs", "jarvis", "manifest", str(out)],
+                   check=True, env={**os.environ, "UPDATE_SIGNING_KEY_PQ": cle.strip()})
     print(f"OK : {out}")

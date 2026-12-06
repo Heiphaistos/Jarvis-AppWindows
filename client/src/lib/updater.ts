@@ -68,6 +68,8 @@ export async function checkForUpdate(silent: boolean): Promise<void> {
   try {
     const { check } = await import("@tauri-apps/plugin-updater");
     const update = await check();
+    // Signature post-quantique (ML-DSA-65) du manifeste : refus sans elle (voir pq_update.rs).
+    if (update) await (await import("@tauri-apps/api/core")).invoke("update_verify_pq", { raw: update.rawJson });
     if (!update) {
       set({ phase: silent ? "idle" : "uptodate" });
       return;
