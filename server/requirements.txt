@@ -39,3 +39,4 @@ httpx==0.28.1
 # Dev / tests
 pytest==9.1.1
 pytest-asyncio==1.4.0
+defusedxml>=0.7.1

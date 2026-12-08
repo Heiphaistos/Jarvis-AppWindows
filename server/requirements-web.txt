@@ -11,3 +11,4 @@ numpy==2.4.6
 python-multipart==0.0.31
 aiofiles==25.1.0
 httpx==0.28.1
+defusedxml>=0.7.1

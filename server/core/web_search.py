@@ -5,6 +5,8 @@ import re
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+from defusedxml import DefusedXmlException
+from defusedxml.ElementTree import fromstring as _safe_fromstring
 from dataclasses import dataclass
 from email.utils import parsedate_to_datetime
 
@@ -88,8 +90,8 @@ def _search_duckduckgo(query: str) -> list[SearchResult]:
 
 def parse_rss(xml_text: str) -> list[SearchResult]:
     try:
-        root = ET.fromstring(xml_text.strip().encode("utf-8"))
-    except ET.ParseError:
+        root = _safe_fromstring(xml_text.strip().encode("utf-8"))
+    except (ET.ParseError, DefusedXmlException):
         return []
     results: list[SearchResult] = []
     for item in root.iter("item"):
