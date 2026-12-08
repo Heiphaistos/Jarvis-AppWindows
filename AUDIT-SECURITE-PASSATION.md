@@ -29,3 +29,7 @@ Rapport complet et vue d'ensemble : projet Claude « GITHUB HEIPHAISTOS », docs
 - `cargo update` impossible pour `zvariant` / `zvariant_derive` 5.12.0 (contrainte amont).
 - Compiler et lancer les tests, puis ouvrir la PR vers la branche par défaut.
 - Supprimer ce fichier avant la fusion.
+
+## Ajout du second passage (18 h 30)
+- Fait : `server/core/web_search.py` analyse le XML distant avec `defusedxml` ; `defusedxml>=0.7.1` ajouté à `server/requirements.txt` et `requirements-web.txt`.
+- Reste : tester la recherche web.
