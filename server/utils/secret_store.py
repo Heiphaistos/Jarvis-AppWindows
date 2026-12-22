@@ -10,7 +10,6 @@ import base64
 import os
 import sys
 import shutil
-import time
 from pathlib import Path
 
 _PREFIX = "JARVIS-DPAPI1:"
@@ -63,8 +62,9 @@ def read_secret(path: Path) -> str:
     except (OSError, ValueError):
         # Indéchiffrable ici (autre compte Windows, autre PC) : copie gardée à côté AVANT que l'appelant, qui repart
         # à vide, ne réécrive le fichier. Rien n'est perdu ; la copie se relit depuis le bon compte.
-        copie = path.with_name(f"{path.name}.illisible-{int(time.time())}.bak")
-        shutil.copy2(path, copie)
+        copie = path.with_name(f"{path.name}.illisible.bak")
+        if not copie.exists():  # une seule copie (la première) : pas d'accumulation à chaque lancement
+            shutil.copy2(path, copie)
         raise
 
 

@@ -22,5 +22,7 @@ def test_illisible_copie_gardee_avant_ecrasement(tmp_path):
         return
     with pytest.raises(OSError):
         read_secret(p)
-    copies = list(tmp_path.glob("providers.json.illisible-*.bak"))
+    with pytest.raises(OSError):
+        read_secret(p)  # second échec : toujours une seule copie
+    copies = list(tmp_path.glob("providers.json.illisible*.bak"))
     assert len(copies) == 1 and copies[0].read_text(encoding="utf-8") == p.read_text(encoding="utf-8")
