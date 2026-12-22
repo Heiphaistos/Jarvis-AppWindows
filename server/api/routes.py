@@ -2,6 +2,7 @@ from __future__ import annotations
 import asyncio
 import html
 import json
+import time
 from pathlib import Path
 from fastapi import APIRouter, UploadFile, File, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
@@ -351,10 +352,13 @@ async def gmail_auth_start() -> dict:
 
 
 @router.get("/auth/gmail/callback")
-async def gmail_auth_callback(code: str = "", error: str = "") -> HTMLResponse:
+async def gmail_auth_callback(code: str = "", error: str = "", state: str = "") -> HTMLResponse:
     """Google redirects here after user grants access."""
     if error or not code:
         return HTMLResponse("<html><body><h2>Authentification annulée.</h2></body></html>")
+    # Anti-CSRF OAuth : le retour doit porter un state émis par CE serveur (usage unique, 10 min).
+    if not _take_oauth_state(state):
+        return HTMLResponse("<html><body><h2>Lien d'authentification invalide ou expiré.</h2></body></html>", status_code=400)
     try:
         await asyncio.to_thread(_exchange_code_for_token, code)
         return HTMLResponse(
@@ -391,12 +395,27 @@ def _build_gmail_auth_url() -> str:
         scopes=GMAIL_SCOPES,
         redirect_uri=_gmail_redirect_uri(),
     )
-    auth_url, _ = flow.authorization_url(
+    auth_url, state = flow.authorization_url(
         access_type="offline",
         include_granted_scopes="true",
         prompt="consent",
     )
+    now = time.monotonic()
+    for k in [k for k, t in _OAUTH_STATES.items() if now - t > _OAUTH_STATE_TTL]:
+        del _OAUTH_STATES[k]
+    if len(_OAUTH_STATES) >= 20:  # borne : jamais plus de 20 demandes en vol
+        _OAUTH_STATES.pop(next(iter(_OAUTH_STATES)))
+    _OAUTH_STATES[state] = now
     return auth_url
+
+
+_OAUTH_STATES: dict[str, float] = {}
+_OAUTH_STATE_TTL = 600.0
+
+
+def _take_oauth_state(state: str) -> bool:
+    t = _OAUTH_STATES.pop(state, None) if state else None
+    return t is not None and time.monotonic() - t <= _OAUTH_STATE_TTL
 
 
 def _exchange_code_for_token(code: str) -> None:
