@@ -547,6 +547,7 @@ async def handle_text_query(
     uncertain: bool = False,
 ) -> None:
     await manager.send(ws, "status", {"status": "processing"})
+    tools.begin_turn()  # message de Monsieur : vaut confirmation des actions bloquées au tour précédent
     previous = _previous_assistant(memory)
     memory.add_user(text)
     message_id = str(uuid.uuid4())
