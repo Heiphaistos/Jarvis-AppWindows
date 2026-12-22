@@ -3,7 +3,9 @@ from tools.decorator import tool
 import base64
 from email.message import EmailMessage
 from pathlib import Path
+import json
 from utils.logger import get_logger
+from utils.secret_store import read_secret, write_secret
 
 logger = get_logger("email_tools")
 
@@ -51,12 +53,12 @@ def _get_service():
 
     creds: Credentials | None = None
     if _TOKEN_FILE.exists():
-        creds = Credentials.from_authorized_user_file(str(_TOKEN_FILE), GMAIL_SCOPES)
+        creds = Credentials.from_authorized_user_info(json.loads(read_secret(_TOKEN_FILE)), GMAIL_SCOPES)
 
     if not creds or not creds.valid:
         if creds and creds.expired and creds.refresh_token:
             creds.refresh(Request())
-            _TOKEN_FILE.write_text(creds.to_json())
+            write_secret(_TOKEN_FILE, creds.to_json())
         else:
             raise RuntimeError(_ERR_NOT_AUTHED)
 

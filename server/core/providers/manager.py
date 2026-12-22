@@ -13,6 +13,7 @@ from core.providers.router import (
     HEDGE_DELAY_S, LEVELS, MAX_TOKENS, Telemetry, brain_key, hedged_stream, order_candidates,
 )
 from utils.logger import get_logger
+from utils.secret_store import read_secret, write_secret
 
 if TYPE_CHECKING:
     from core.llm import LLMManager
@@ -125,7 +126,7 @@ class ProviderManager:
     def _load_config(self) -> None:
         try:
             if self._config_path.exists():
-                data = json.loads(self._config_path.read_text(encoding="utf-8"))
+                data = json.loads(read_secret(self._config_path))  # clés d'API : chiffré au repos
                 self._active_name = str(data.get("active", "local"))
                 custom = data.get("custom", {})
                 if isinstance(custom, dict):
@@ -158,15 +159,14 @@ class ProviderManager:
             self._active_name = "local"
 
     def _save_config(self) -> None:
-        self._config_path.parent.mkdir(parents=True, exist_ok=True)
-        self._config_path.write_text(
+        write_secret(
+            self._config_path,
             json.dumps({
                 "active": self._active_name,
                 "configs": self._configs,
                 "custom": self._custom,
                 "routing": {"chains": self._chains, "hedging": self._hedging},
             }, ensure_ascii=False, indent=2),
-            encoding="utf-8",
         )
 
     # ── Construction ────────────────────────────────────────────────────────

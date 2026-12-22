@@ -9,7 +9,6 @@ pour le cerveau qu'une fois ce compte configuré, et ceux qui agissent
 from __future__ import annotations
 
 import json
-import os
 import re
 import threading
 from dataclasses import dataclass, field
@@ -17,6 +16,7 @@ from pathlib import Path
 from typing import Callable
 
 from utils.logger import get_logger
+from utils.secret_store import read_secret, write_secret
 
 logger = get_logger("connections")
 
@@ -193,7 +193,7 @@ class ConnectionStore:
     def _load(self) -> None:
         try:
             if self._path.exists():
-                raw = json.loads(self._path.read_text(encoding="utf-8"))
+                raw = json.loads(read_secret(self._path))  # secrets des comptes : chiffré au repos
                 if isinstance(raw, dict):
                     self._data = {
                         k: {fk: v for fk, v in cfg.items() if isinstance(v, (str, bool))}
@@ -204,14 +204,7 @@ class ConnectionStore:
             self._data = {}
 
     def _save(self) -> None:
-        self._path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = self._path.with_suffix(".tmp")
-        tmp.write_text(json.dumps(self._data, ensure_ascii=False, indent=2), encoding="utf-8")
-        try:
-            os.chmod(tmp, 0o600)
-        except OSError:
-            pass
-        tmp.replace(self._path)
+        write_secret(self._path, json.dumps(self._data, ensure_ascii=False, indent=2))
 
     # ── Lecture ─────────────────────────────────────────────────────────────
 

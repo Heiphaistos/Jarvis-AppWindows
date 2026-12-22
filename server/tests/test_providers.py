@@ -4,6 +4,7 @@ import pytest
 
 from core.providers.base import LLMProvider, ProviderError
 from core.providers.manager import ProviderManager, PRESETS, _mask
+from utils.secret_store import read_secret
 
 
 class FakeLocalManager:
@@ -33,7 +34,7 @@ def test_configure_et_activer_anthropic(pm, tmp_path):
     assert pm.active.name == "anthropic"
     assert pm.tier == "cloud"
     # Persistance sur disque
-    saved = json.loads((tmp_path / "providers.json").read_text(encoding="utf-8"))
+    saved = json.loads(read_secret(tmp_path / "providers.json"))
     assert saved["active"] == "anthropic"
     assert saved["configs"]["anthropic"]["api_key"] == "sk-test-1234"
 

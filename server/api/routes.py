@@ -8,6 +8,7 @@ from fastapi import APIRouter, UploadFile, File, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from pydantic import BaseModel
 from utils.config import MODELS_DIR
+from utils.secret_store import write_secret
 from tools.info_tools import get_system_info
 from tools.email_tools import (
     _DATA_DIR, _CREDS_FILE, _TOKEN_FILE, GMAIL_SCOPES, gmail_status,
@@ -427,5 +428,5 @@ def _exchange_code_for_token(code: str) -> None:
     )
     flow.fetch_token(code=code)
     _DATA_DIR.mkdir(parents=True, exist_ok=True)
-    _TOKEN_FILE.write_text(flow.credentials.to_json())
+    write_secret(_TOKEN_FILE, flow.credentials.to_json())  # jeton Gmail chiffré au repos
     logger.info("Token Gmail sauvegardé")
