@@ -118,7 +118,7 @@ class Access:
     # ── Host / Origin ──────────────────────────────────────────────────────
 
     def host_allowed(self, host: str) -> bool:
-        if not self.web or self.allowed_hosts is None:
+        if self.allowed_hosts is None:
             return True
         return host.lower() in self.allowed_hosts
 
@@ -156,10 +156,13 @@ def configure(
     mode = mode if mode in ("desktop", "agent", "hosted") else "desktop"
     access = Access(mode=mode, password=password, public_origin=public_origin.rstrip("/"),
                     trust_proxy=trust_proxy)
-    if mode == "agent":
-        access.launch_token = secrets.token_urlsafe(32)
+    if mode in ("agent", "desktop"):
+        if mode == "agent":
+            access.launch_token = secrets.token_urlsafe(32)
+        # Desktop aussi : sans contrôle du Host, un site rebindé vers 127.0.0.1 (DNS rebinding)
+        # lirait les GET (mémoires, réglages, connexions) sans session.
         if not lan:
-            access.allowed_hosts = frozenset({f"127.0.0.1:{port}", f"localhost:{port}"})
+            access.allowed_hosts = frozenset({f"127.0.0.1:{port}", f"localhost:{port}", f"[::1]:{port}"})
     elif mode == "hosted":
         if public_origin:
             access.allowed_hosts = frozenset({urlsplit(public_origin).netloc.lower()})

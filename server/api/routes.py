@@ -1,5 +1,6 @@
 from __future__ import annotations
 import asyncio
+import html
 import json
 from pathlib import Path
 from fastapi import APIRouter, UploadFile, File, HTTPException, Request
@@ -364,7 +365,7 @@ async def gmail_auth_callback(code: str = "", error: str = "") -> HTMLResponse:
         )
     except Exception as e:
         logger.error(f"OAuth callback error: {e}")
-        return HTMLResponse(f"<html><body><h2>Erreur: {e}</h2></body></html>")
+        return HTMLResponse(f"<html><body><h2>Erreur: {html.escape(str(e))}</h2></body></html>")
 
 
 @router.delete("/auth/gmail/disconnect")

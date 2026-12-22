@@ -37,7 +37,9 @@ VK = {
 }
 _MODIFIERS = {0x11, 0x12, 0x10, 0x5B}
 # Ctrl+Alt+Suppr : réservé à Windows (SendInput ne peut de toute façon pas le simuler).
-_BLOCKED = {frozenset({0x11, 0x12, 0x2E})}
+# Ctrl+Alt+Suppr, plus Win+R / Win+X : ouvrir « Exécuter » ou le menu admin permettrait à un texte
+# injecté (page web, mail lu par l'agent) de lancer une commande en tapant au clavier.
+_BLOCKED = {frozenset({0x11, 0x12, 0x2E}), frozenset({0x5B, 0x52}), frozenset({0x5B, 0x58})}
 
 
 def parse_keys(combo: str) -> list[int]:
