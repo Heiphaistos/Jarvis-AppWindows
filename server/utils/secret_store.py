@@ -7,6 +7,7 @@ est relu tel quel puis rechiffré à la prochaine écriture.
 from __future__ import annotations
 
 import base64
+import hashlib
 import os
 import sys
 import shutil
@@ -62,8 +63,10 @@ def read_secret(path: Path) -> str:
     except (OSError, ValueError):
         # Indéchiffrable ici (autre compte Windows, autre PC) : copie gardée à côté AVANT que l'appelant, qui repart
         # à vide, ne réécrive le fichier. Rien n'est perdu ; la copie se relit depuis le bon compte.
-        copie = path.with_name(f"{path.name}.illisible.bak")
-        if not copie.exists():  # une seule copie (la première) : pas d'accumulation à chaque lancement
+        # Nom tiré du contenu : chaque fichier illisible différent est gardé, le même n'est copié qu'une fois.
+        empreinte = hashlib.sha256(stored.encode("utf-8")).hexdigest()[:12]
+        copie = path.with_name(f"{path.name}.illisible-{empreinte}.bak")
+        if not copie.exists():
             shutil.copy2(path, copie)
         raise
 

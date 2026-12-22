@@ -542,7 +542,7 @@ dependencies = [
 
 [[package]]
 name = "client"
-version = "5.17.0"
+version = "5.18.0"
 dependencies = [
  "base64 0.22.1",
  "cpal",
