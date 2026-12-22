@@ -9,6 +9,8 @@ from __future__ import annotations
 import base64
 import os
 import sys
+import shutil
+import time
 from pathlib import Path
 
 _PREFIX = "JARVIS-DPAPI1:"
@@ -55,7 +57,15 @@ else:
 
 
 def read_secret(path: Path) -> str:
-    return unprotect(path.read_text(encoding="utf-8"))
+    stored = path.read_text(encoding="utf-8")
+    try:
+        return unprotect(stored)
+    except (OSError, ValueError):
+        # Indéchiffrable ici (autre compte Windows, autre PC) : copie gardée à côté AVANT que l'appelant, qui repart
+        # à vide, ne réécrive le fichier. Rien n'est perdu ; la copie se relit depuis le bon compte.
+        copie = path.with_name(f"{path.name}.illisible-{int(time.time())}.bak")
+        shutil.copy2(path, copie)
+        raise
 
 
 def write_secret(path: Path, text: str) -> None:
